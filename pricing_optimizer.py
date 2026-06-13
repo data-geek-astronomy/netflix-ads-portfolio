@@ -214,14 +214,17 @@ class RevenueProjection:
         avg_cpm = pricing_schedule[cpm_column].mean()
         total_impressions = pricing_schedule['forecast'].sum()
 
+        # Group by week number
+        pricing_schedule_copy = pricing_schedule.copy()
+        pricing_schedule_copy['date'] = pd.to_datetime(pricing_schedule_copy['date'])
+        pricing_schedule_copy['week'] = pricing_schedule_copy['date'].dt.isocalendar().week
+
         return {
             'total_revenue': round(total_revenue, 0),
             'avg_cpm': round(avg_cpm, 2),
             'total_impressions': int(total_impressions),
             'daily_avg_revenue': round(total_revenue / len(pricing_schedule), 0),
-            'revenue_by_week': pricing_schedule.groupby(
-                pd.Timestamp(pricing_schedule['date'].iloc[0]).week
-            )['revenue'].sum().to_dict()
+            'revenue_by_week': pricing_schedule_copy.groupby('week')['revenue'].sum().to_dict()
         }
 
     @staticmethod
